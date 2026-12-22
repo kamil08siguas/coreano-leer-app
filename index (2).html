@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica de Pronunciación Coreana - Batchim & 연음</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        kr: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: '#111827',
+                        card: '#1f2937',
+                        border: '#374151',
+                        accent: '#6366f1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-kr {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .glass-card {
+            background: rgba(31, 41, 55, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+        }
+        /* Animaciones sutiles */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+        @keyframes pulse-audio {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .audio-playing {
+            animation: pulse-audio 0.6s ease-in-out infinite;
+            color: #818cf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Contenedor Principal -->
+    <div class="w-full max-w-2xl flex flex-col gap-5">
+
+        <!-- Cabecera -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-800">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+                    <span class="bg-indigo-600/20 text-indigo-400 p-2 rounded-xl border border-indigo-500/30 font-kr text-xl leading-none">한</span>
+                    Pronunciación Coreana
+                </h1>
+                <p class="text-xs sm:text-sm text-gray-400 mt-1">
+                    Domina <span class="text-gray-200 font-medium">받침</span>, <span class="text-gray-200 font-medium">겹받침</span> y <span class="text-gray-200 font-medium">연음</span> con práctica interactiva
+                </p>
+            </div>
+
+            <!-- Contadores -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 bg-gray-900/90 p-2 rounded-xl border border-gray-800 self-start sm:self-auto">
+                <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="Aciertos">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span id="stat-correct" class="font-bold text-sm">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20" title="Errores">
+                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    <span id="stat-wrong" class="font-bold text-sm">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20" title="Racha actual">
+                    <i data-lucide="flame" class="w-4 h-4"></i>
+                    <span id="stat-streak" class="font-bold text-sm">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20" title="Racha diaria (días seguidos)">
+                    <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+                    <span id="stat-daily-streak" class="font-bold text-sm">0d</span>
+                </div>
+                <button id="btn-reset-progress" type="button" title="Reiniciar progreso" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Barra de Controles: Filtros, Modo y Repaso -->
+        <section class="flex flex-col gap-3">
+            <!-- Filtros de Categoría -->
+            <div class="flex flex-wrap gap-1.5 sm:gap-2" id="category-filters">
+                <button data-cat="all" class="cat-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all border border-indigo-500 bg-indigo-600 text-white shadow-sm">
+                    Todas mezcladas
+                </button>
+                <button data-cat="Neutralización final" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all border border-gray-700 bg-gray-800/70 text-gray-300 hover:bg-gray-700">
+                    Neutralización final
+                </button>
+                <button data-cat="Consonantes dobles (겹받침)" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all border border-gray-700 bg-gray-800/70 text-gray-300 hover:bg-gray-700">
+                    겹받침 (Dobles)
+                </button>
+                <button data-cat="Enlace simple (연음)" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all border border-gray-700 bg-gray-800/70 text-gray-300 hover:bg-gray-700">
+                    Enlace simple (연음)
+                </button>
+                <button data-cat="Enlace con 겹받침/ㅎ y Palatalización" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all border border-gray-700 bg-gray-800/70 text-gray-300 hover:bg-gray-700">
+                    Enlace 겹받침/ㅎ y Palat.
+                </button>
+            </div>
+
+            <!-- Selector de Modo y Botón Repasar Errores -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="inline-flex bg-gray-900 p-1 rounded-xl border border-gray-800">
+                    <button id="mode-mc" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-gray-700 text-white shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-4 h-4"></i>
+                        Opción múltiple
+                    </button>
+                    <button id="mode-write" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-gray-400 hover:text-gray-200 flex items-center gap-1.5">
+                        <i data-lucide="keyboard" class="w-4 h-4"></i>
+                        Escritura
+                    </button>
+                </div>
+
+                <button id="btn-review-errors" class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Repasar errores (<span id="error-count">0</span>)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Tarjeta Principal de Práctica -->
+        <main id="quiz-card" class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden transition-colors duration-300">
+            <!-- Aviso si está en modo Repasar Errores -->
+            <div id="review-banner" class="hidden mb-4 px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium flex items-center justify-between">
+                <span class="flex items-center gap-1.5">
+                    <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                    Modo repaso: practicando palabras falladas
+                </span>
+                <button id="btn-exit-review" class="underline hover:text-white ml-2">Salir</button>
+            </div>
+
+            <!-- Etiqueta de Categoría y Contador de Banco -->
+            <div class="flex items-center justify-between mb-6">
+                <span id="word-category" class="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                    Categoría
+                </span>
+                <span id="deck-info" class="text-xs text-gray-500 font-medium">
+                    Banco: 300 palabras
+                </span>
+            </div>
+
+            <!-- Palabra Coreana y Audio -->
+            <div class="flex flex-col items-center justify-center my-4 sm:my-6 gap-3">
+                <div class="flex items-center justify-center gap-4">
+                    <h2 id="word-hangul" class="font-kr text-5xl sm:text-6xl font-black text-white tracking-wider select-text">
+                        한국어
+                    </h2>
+                    <button id="btn-audio" title="Escuchar pronunciación (ko-KR)" class="p-3 rounded-full bg-gray-800/80 hover:bg-indigo-600/30 text-gray-300 hover:text-indigo-300 border border-gray-700 hover:border-indigo-500/40 transition-all active:scale-95">
+                        <i data-lucide="volume-2" class="w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <!-- Controles compactos de audio (velocidad y voz) -->
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <select id="audio-speed-select" aria-label="Velocidad de audio" class="bg-gray-900/80 text-gray-300 text-xs rounded-lg border border-gray-700 px-2.5 py-1 outline-none focus:border-indigo-500 transition-all cursor-pointer">
+                        <option value="0.65">Lento (0.65x)</option>
+                        <option value="0.85">Normal (0.85x)</option>
+                    </select>
+                    <select id="audio-voice-select" aria-label="Voz coreana" class="hidden bg-gray-900/80 text-gray-300 text-xs rounded-lg border border-gray-700 px-2.5 py-1 max-w-[190px] truncate outline-none focus:border-indigo-500 transition-all cursor-pointer">
+                    </select>
+                </div>
+
+                <!-- Aviso discreto si no hay voz ko-KR instalada -->
+                <p id="audio-fallback-notice" class="hidden text-[11px] text-amber-400/90 text-center max-w-xs leading-snug">
+                    No se detectó ninguna voz coreana. Instala el paquete de idioma coreano (<code class="font-mono">ko-KR</code>) en tu sistema.
+                </p>
+
+                <p id="word-hint" class="text-xs text-gray-500">¿Cómo se pronuncia realmente en hangul?</p>
+            </div>
+
+            <!-- Área de Respuesta: Opción Múltiple -->
+            <div id="area-mc" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+                <!-- Los 4 botones se generan dinámicamente -->
+            </div>
+
+            <!-- Área de Respuesta: Escritura -->
+            <div id="area-write" class="hidden mt-6">
+                <form id="write-form" class="flex flex-col sm:flex-row gap-3">
+                    <input 
+                        type="text" 
+                        id="write-input" 
+                        autocomplete="off" 
+                        autocorrect="off" 
+                        spellcheck="false"
+                        placeholder="Escribe en hangul (ej. 바깥)..." 
+                        class="flex-1 bg-gray-900/90 border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 rounded-xl px-4 py-3 text-center sm:text-left font-kr text-xl text-white placeholder-gray-500 outline-none transition-all"
+                    >
+                    <button 
+                        type="submit" 
+                        id="btn-check-write"
+                        class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition-all active:scale-95 flex items-center justify-center gap-2"
+                    >
+                        <span>Verificar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Panel de Feedback (Oculto hasta responder) -->
+            <div id="feedback-box" class="hidden mt-6 p-4 rounded-xl border animate-fade-in">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex-1">
+                        <div id="feedback-title" class="font-bold text-base flex items-center gap-2">
+                            <!-- Icono y título -->
+                        </div>
+                        <p class="mt-2 text-sm text-gray-200">
+                            Pronunciación real: <span id="feedback-answer" class="font-kr font-bold text-lg px-2 py-0.5 rounded bg-black/30 ml-1"></span>
+                        </p>
+                        <p class="mt-1.5 text-sm text-gray-200">
+                            Significado: <span id="feedback-meaning" class="font-medium text-indigo-300"></span>
+                        </p>
+                        <p id="feedback-explanation" class="mt-2 text-sm text-gray-300 leading-relaxed">
+                            <!-- Explicación corta -->
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button id="btn-next" class="px-5 py-2.5 rounded-xl bg-white text-gray-900 hover:bg-gray-200 font-semibold text-sm transition-all active:scale-95 flex items-center gap-2 shadow-lg">
+                        <span>Siguiente palabra</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Mensaje cuando no hay errores por repasar -->
+        <div id="empty-review-msg" class="hidden glass-card rounded-2xl p-8 text-center">
+            <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">¡Excelente trabajo!</h3>
+            <p class="text-sm text-gray-400 mt-1 mb-4">Ya repasaste todas las palabras que habías fallado en esta sesión.</p>
+            <button id="btn-back-all" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-all">
+                Volver a todas las palabras
+            </button>
+        </div>
+
+        <!-- Pie de página -->
+        <footer class="text-center text-xs text-gray-500 pt-2 pb-4">
+            Consejo: Presiona <kbd class="px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700 font-mono">Enter</kbd> para avanzar después de responder. Audio vía Web Speech API (<code class="text-gray-400">ko-KR</code>).
+        </footer>
+    </div>
+
+    <!-- Modal de confirmación para reiniciar progreso (evita confirm() nativo) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div class="glass-card rounded-2xl p-6 max-w-sm w-full border border-gray-700 shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">¿Reiniciar progreso?</h3>
+            </div>
+            <p class="text-sm text-gray-300 mb-5 leading-relaxed">
+                Se borrarán tus aciertos, errores, racha actual, racha de días y la lista de palabras falladas guardadas en este navegador.
+            </p>
+            <div class="flex items-center justify-end gap-2">
+                <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 border border-gray-700 transition-all">
+                    Cancelar
+                </button>
+                <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 transition-all shadow-lg">
+                    Sí, reiniciar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // BANCO DE 300 PALABRAS CORREGIDO (75 POR CATEGORÍA)
+        // ==========================================
+        const WORDS_DB = [
+            // --- 1. Neutralización final (75 palabras) ---
+            { word: "밖", pronunciation: "박", meaning: "afuera / exterior", category: "Neutralización final", explanation: "ㄲ final se neutraliza a ㄱ (박)." },
+            { word: "부엌", pronunciation: "부억", meaning: "cocina", category: "Neutralización final", explanation: "ㅋ final se neutraliza a ㄱ (부억)." },
+            { word: "옷", pronunciation: "옫", meaning: "ropa", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (옫)." },
+            { word: "낮", pronunciation: "낟", meaning: "día (contrario a noche)", category: "Neutralización final", explanation: "ㅈ final se neutraliza a ㄷ (낟)." },
+            { word: "꽃", pronunciation: "꼳", meaning: "flor", category: "Neutralización final", explanation: "ㅊ final se neutraliza a ㄷ (꼳)." },
+            { word: "밭", pronunciation: "받", meaning: "campo / huerta", category: "Neutralización final", explanation: "ㅌ final se neutraliza a ㄷ (받)." },
+            { word: "숲", pronunciation: "숩", meaning: "bosque", category: "Neutralización final", explanation: "ㅍ final se neutraliza a ㅂ (숩)." },
+            { word: "앞", pronunciation: "압", meaning: "frente / delante", category: "Neutralización final", explanation: "ㅍ final se neutraliza a ㅂ (압)." },
+            { word: "잎", pronunciation: "입", meaning: "hoja (de planta)", category: "Neutralización final", explanation: "ㅍ final se neutraliza a ㅂ (입)." },
+            { word: "빛", pronunciation: "빋", meaning: "luz", category: "Neutralización final", explanation: "ㅊ final se neutraliza a ㄷ (빋)." },
+            { word: "빗", pronunciation: "빋", meaning: "peine", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (빋)." },
+            { word: "빚", pronunciation: "빋", meaning: "deuda", category: "Neutralización final", explanation: "ㅈ final se neutraliza a ㄷ (빋)." },
+            { word: "곳", pronunciation: "곧", meaning: "lugar / sitio", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (곧)." },
+            { word: "맛", pronunciation: "맏", meaning: "sabor", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (맏)." },
+            { word: "멋", pronunciation: "먿", meaning: "estilo / elegancia", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (먿)." },
+            { word: "붓", pronunciation: "붇", meaning: "pincel", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (붇)." },
+            { word: "첫", pronunciation: "첟", meaning: "primer / primero", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (첟)." },
+            { word: "끝", pronunciation: "끋", meaning: "final / fin", category: "Neutralización final", explanation: "ㅌ final se neutraliza a ㄷ (끋)." },
+            { word: "밑", pronunciation: "믿", meaning: "debajo / fondo", category: "Neutralización final", explanation: "ㅌ final se neutraliza a ㄷ (믿)." },
+            { word: "곁", pronunciation: "겯", meaning: "lado / cerca de", category: "Neutralización final", explanation: "ㅌ final se neutraliza a ㄷ (겯)." },
+            { word: "솥", pronunciation: "솓", meaning: "olla (tradicional)", category: "Neutralización final", explanation: "ㅌ final se neutraliza a ㄷ (솓)." },
+            { word: "팥", pronunciation: "팓", meaning: "frijol rojo", category: "Neutralización final", explanation: "ㅌ final se neutraliza a ㄷ (팓)." },
+            { word: "숯", pronunciation: "숟", meaning: "carbón", category: "Neutralización final", explanation: "ㅊ final se neutraliza a ㄷ (숟)." },
+            { word: "낫", pronunciation: "낟", meaning: "hoz", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (낟)." },
+            { word: "낯", pronunciation: "낟", meaning: "rostro / cara", category: "Neutralización final", explanation: "ㅊ final se neutraliza a ㄷ (낟)." },
+            { word: "낱", pronunciation: "낟", meaning: "unidad / pieza", category: "Neutralización final", explanation: "ㅌ final se neutraliza a ㄷ (낟)." },
+            { word: "무릎", pronunciation: "무릅", meaning: "rodilla", category: "Neutralización final", explanation: "ㅍ final se neutraliza a ㅂ (무릅)." },
+            { word: "옆", pronunciation: "엽", meaning: "lado / costado", category: "Neutralización final", explanation: "ㅍ final se neutraliza a ㅂ (엽)." },
+            { word: "입", pronunciation: "입", meaning: "boca", category: "Neutralización final", explanation: "ㅂ final se mantiene como ㅂ (입)." },
+            { word: "밥", pronunciation: "밥", meaning: "arroz / comida", category: "Neutralización final", explanation: "ㅂ final se mantiene como ㅂ (밥)." },
+            { word: "집", pronunciation: "집", meaning: "casa", category: "Neutralización final", explanation: "ㅂ final se mantiene como ㅂ (집)." },
+            { word: "국", pronunciation: "국", meaning: "sopa", category: "Neutralización final", explanation: "ㄱ final se mantiene como ㄱ (국)." },
+            { word: "책", pronunciation: "책", meaning: "libro", category: "Neutralización final", explanation: "ㄱ final se mantiene como ㄱ (책)." },
+            { word: "약", pronunciation: "약", meaning: "medicina", category: "Neutralización final", explanation: "ㄱ final se mantiene como ㄱ (약)." },
+            { word: "벽", pronunciation: "벽", meaning: "pared", category: "Neutralización final", explanation: "ㄱ final se mantiene como ㄱ (벽)." },
+            { word: "색", pronunciation: "색", meaning: "color", category: "Neutralización final", explanation: "ㄱ final se mantiene como ㄱ (색)." },
+            { word: "목", pronunciation: "목", meaning: "cuello / garganta", category: "Neutralización final", explanation: "ㄱ final se mantiene como ㄱ (목)." },
+            { word: "손", pronunciation: "손", meaning: "mano", category: "Neutralización final", explanation: "ㄴ final se mantiene como ㄴ (손)." },
+            { word: "눈", pronunciation: "눈", meaning: "ojo / nieve", category: "Neutralización final", explanation: "ㄴ final se mantiene como ㄴ (눈)." },
+            { word: "산", pronunciation: "산", meaning: "montaña", category: "Neutralización final", explanation: "ㄴ final se mantiene como ㄴ (산)." },
+            { word: "발", pronunciation: "발", meaning: "pie", category: "Neutralización final", explanation: "ㄹ final se mantiene como ㄹ (발)." },
+            { word: "물", pronunciation: "물", meaning: "agua", category: "Neutralización final", explanation: "ㄹ final se mantiene como ㄹ (물)." },
+            { word: "길", pronunciation: "길", meaning: "camino / calle", category: "Neutralización final", explanation: "ㄹ final se mantiene como ㄹ (길)." },
+            { word: "몸", pronunciation: "몸", meaning: "cuerpo", category: "Neutralización final", explanation: "ㅁ final se mantiene como ㅁ (몸)." },
+            { word: "밤", pronunciation: "밤", meaning: "noche / castaña", category: "Neutralización final", explanation: "ㅁ final se mantiene como ㅁ (밤)." },
+            { word: "힘", pronunciation: "힘", meaning: "fuerza", category: "Neutralización final", explanation: "ㅁ final se mantiene como ㅁ (힘)." },
+            { word: "강", pronunciation: "강", meaning: "río", category: "Neutralización final", explanation: "ㅇ final se mantiene como ng (강)." },
+            { word: "방", pronunciation: "방", meaning: "habitación", category: "Neutralización final", explanation: "ㅇ final se mantiene como ng (방)." },
+            { word: "공", pronunciation: "공", meaning: "pelota", category: "Neutralización final", explanation: "ㅇ final se mantiene como ng (공)." },
+            { word: "다섯", pronunciation: "다섣", meaning: "cinco", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (섣)." },
+            { word: "여섯", pronunciation: "여섣", meaning: "seis", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (섣)." },
+            { word: "셋", pronunciation: "섿", meaning: "tres", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (섿)." },
+            { word: "넷", pronunciation: "넫", meaning: "cuatro", category: "Neutralización final", explanation: "ㅅ final se neutraliza a ㄷ (넫)." },
+            { word: "있다", pronunciation: "읻따", meaning: "haber / estar", category: "Neutralización final", explanation: "ㅆ se neutraliza a ㄷ y tensa ㄷ a ㄸ." },
+            { word: "갔다", pronunciation: "갇따", meaning: "fue (ir, pasado)", category: "Neutralización final", explanation: "ㅆ se neutraliza a ㄷ y tensa ㄷ a ㄸ." },
+            { word: "왔다", pronunciation: "왇따", meaning: "vino (venir, pasado)", category: "Neutralización final", explanation: "ㅆ se neutraliza a ㄷ y tensa ㄷ a ㄸ." },
+            { word: "했다", pronunciation: "핻따", meaning: "hizo (hacer, pasado)", category: "Neutralización final", explanation: "ㅆ se neutraliza a ㄷ y tensa ㄷ a ㄸ." },
+            { word: "봤다", pronunciation: "봗따", meaning: "vio (ver, pasado)", category: "Neutralización final", explanation: "ㅆ se neutraliza a ㄷ y tensa ㄷ a ㄸ." },
+            { word: "줬다", pronunciation: "줃따", meaning: "dio (dar, pasado)", category: "Neutralización final", explanation: "ㅆ se neutraliza a ㄷ y tensa ㄷ a ㄸ." },
+            { word: "먹었다", pronunciation: "머걷따", meaning: "comió (pasado)", category: "Neutralización final", explanation: "ㄱ enlaza a 어 (머), ㅆ neutraliza a ㄷ y tensa ㄷ a ㄸ." },
+            { word: "높다", pronunciation: "놉따", meaning: "ser alto", category: "Neutralización final", explanation: "ㅍ se neutraliza a ㅂ y tensa ㄷ a ㄸ." },
+            { word: "깊다", pronunciation: "깁따", meaning: "ser profundo", category: "Neutralización final", explanation: "ㅍ se neutraliza a ㅂ y tensa ㄷ a ㄸ." },
+            { word: "덮다", pronunciation: "덥따", meaning: "cubrir / tapar", category: "Neutralización final", explanation: "ㅍ se neutraliza a ㅂ y tensa ㄷ a ㄸ." },
+            { word: "깎다", pronunciation: "깍따", meaning: "pelar / cortar / rebajar", category: "Neutralización final", explanation: "ㄲ se neutraliza a ㄱ y tensa ㄷ a ㄸ." },
+            { word: "닦다", pronunciation: "닥따", meaning: "limpiar / cepillar", category: "Neutralización final", explanation: "ㄲ se neutraliza a ㄱ y tensa ㄷ a ㄸ." },
+            { word: "묶다", pronunciation: "묵따", meaning: "atar / amarrar", category: "Neutralización final", explanation: "ㄲ se neutraliza a ㄱ y tensa ㄷ a ㄸ." },
+            { word: "볶다", pronunciation: "복따", meaning: "saltear / freír", category: "Neutralización final", explanation: "ㄲ se neutraliza a ㄱ y tensa ㄷ a ㄸ." },
+            { word: "섞다", pronunciation: "석따", meaning: "mezclar", category: "Neutralización final", explanation: "ㄲ se neutraliza a ㄱ y tensa ㄷ a ㄸ." },
+            { word: "낚시", pronunciation: "낙씨", meaning: "pesca", category: "Neutralización final", explanation: "ㄲ se neutraliza a ㄱ y tensa ㅅ a ㅆ." },
+            { word: "빗자루", pronunciation: "빋짜루", meaning: "escoba", category: "Neutralización final", explanation: "ㅅ se neutraliza a ㄷ y tensa ㅈ a ㅉ." },
+            { word: "옷장", pronunciation: "옫짱", meaning: "armario / ropero", category: "Neutralización final", explanation: "ㅅ se neutraliza a ㄷ y tensa ㅈ a ㅉ." },
+            { word: "꽃집", pronunciation: "꼳찝", meaning: "florería", category: "Neutralización final", explanation: "ㅊ se neutraliza a ㄷ y tensa ㅈ a ㅉ." },
+            { word: "낮잠", pronunciation: "낟짬", meaning: "siesta", category: "Neutralización final", explanation: "ㅈ se neutraliza a ㄷ y tensa ㅈ a ㅉ." },
+            { word: "햇빛", pronunciation: "핻삗", meaning: "luz del sol", category: "Neutralización final", explanation: "ㅅ y ㅊ se neutralizan a ㄷ; tensa ㅂ a ㅃ." },
+            { word: "칫솔", pronunciation: "칟쏠", meaning: "cepillo de dientes", category: "Neutralización final", explanation: "ㅅ se neutraliza a ㄷ y tensa ㅅ a ㅆ." },
+
+            // --- 2. Consonantes dobles (겹받침) (75 palabras) ---
+            { word: "닭", pronunciation: "닥", meaning: "pollo / gallina", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ al final se pronuncia ㄱ (닥)." },
+            { word: "흙", pronunciation: "흑", meaning: "tierra / suelo", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ al final se pronuncia ㄱ (흑)." },
+            { word: "값", pronunciation: "갑", meaning: "precio / valor", category: "Consonantes dobles (겹받침)", explanation: "En ㅄ al final se pronuncia ㅂ (갑)." },
+            { word: "몫", pronunciation: "목", meaning: "parte / porción", category: "Consonantes dobles (겹받침)", explanation: "En ㄳ al final se pronuncia ㄱ (목)." },
+            { word: "넋", pronunciation: "넉", meaning: "alma / espíritu", category: "Consonantes dobles (겹받침)", explanation: "En ㄳ al final se pronuncia ㄱ (넉)." },
+            { word: "여덟", pronunciation: "여덜", meaning: "ocho", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ al final generalmente solo suena ㄹ (덜)." },
+            { word: "삶", pronunciation: "삼", meaning: "vida", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ al final solo suena ㅁ (삼)." },
+            { word: "앉다", pronunciation: "안따", meaning: "sentarse", category: "Consonantes dobles (겹받침)", explanation: "En ㄵ solo suena ㄴ y ㄷ se tensa a ㄸ." },
+            { word: "얹다", pronunciation: "언따", meaning: "poner encima", category: "Consonantes dobles (겹받침)", explanation: "En ㄵ solo suena ㄴ y ㄷ se tensa a ㄸ." },
+            { word: "없다", pronunciation: "업따", meaning: "no haber / no tener", category: "Consonantes dobles (겹받침)", explanation: "En ㅄ solo suena ㅂ y ㄷ se tensa a ㄸ." },
+            { word: "많다", pronunciation: "만타", meaning: "ser mucho / haber mucho", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "않다", pronunciation: "안타", meaning: "no (negación verbal)", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "싫다", pronunciation: "실타", meaning: "no gustar / odiar", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "잃다", pronunciation: "일타", meaning: "perder (algo)", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "끓다", pronunciation: "끌타", meaning: "hervir", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "옳다", pronunciation: "올타", meaning: "ser correcto / justo", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "뚫다", pronunciation: "뚤타", meaning: "perforar / atravesar", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "끊다", pronunciation: "끈타", meaning: "cortar / dejar de", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "괜찮다", pronunciation: "괜찬타", meaning: "estar bien", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "귀찮다", pronunciation: "귀찬타", meaning: "ser molesto / fastidioso", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "점잖다", pronunciation: "점잔타", meaning: "ser educado / refinado", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "닳다", pronunciation: "달타", meaning: "desgastarse", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "앓다", pronunciation: "알타", meaning: "estar enfermo / doler", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira a ㄷ convirtiéndolo en ㅌ." },
+            { word: "넓다", pronunciation: "널따", meaning: "ser ancho / amplio", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㄷ a ㄸ." },
+            { word: "짧다", pronunciation: "짤따", meaning: "ser corto", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㄷ a ㄸ." },
+            { word: "얇다", pronunciation: "얄따", meaning: "ser delgado / fino", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㄷ a ㄸ." },
+            { word: "밟다", pronunciation: "밥따", meaning: "pisar", category: "Consonantes dobles (겹받침)", explanation: "Excepción: 밟- ante consonante suena ㅂ (밥따)." },
+            { word: "넓고", pronunciation: "널꼬", meaning: "ser ancho y...", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "짧고", pronunciation: "짤꼬", meaning: "ser corto y...", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "얇고", pronunciation: "얄꼬", meaning: "ser delgado y...", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "밟고", pronunciation: "밥꼬", meaning: "pisar y...", category: "Consonantes dobles (겹받침)", explanation: "Excepción: 밟- suena ㅂ y tensa ㄱ a ㄲ." },
+            { word: "넓지", pronunciation: "널찌", meaning: "no es ancho / ¿es ancho?", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㅈ a ㅉ." },
+            { word: "짧지", pronunciation: "짤찌", meaning: "no es corto / ¿es corto?", category: "Consonantes dobles (겹받침)", explanation: "En ㄼ suena ㄹ y tensa ㅈ a ㅉ." },
+            { word: "젊다", pronunciation: "점따", meaning: "ser joven", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ solo suena ㅁ y tensa ㄷ a ㄸ." },
+            { word: "굶다", pronunciation: "굼따", meaning: "pasar hambre", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ solo suena ㅁ y tensa ㄷ a ㄸ." },
+            { word: "닮다", pronunciation: "담따", meaning: "parecerse a", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ solo suena ㅁ y tensa ㄷ a ㄸ." },
+            { word: "옮다", pronunciation: "옴따", meaning: "contagiarse / trasladarse", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ solo suena ㅁ y tensa ㄷ a ㄸ." },
+            { word: "젊고", pronunciation: "점꼬", meaning: "ser joven y...", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ suena ㅁ y tensa ㄱ a ㄲ." },
+            { word: "굶고", pronunciation: "굼꼬", meaning: "pasar hambre y...", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ suena ㅁ y tensa ㄱ a ㄲ." },
+            { word: "닮고", pronunciation: "담꼬", meaning: "parecerse y...", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ suena ㅁ y tensa ㄱ a ㄲ." },
+            { word: "젊지", pronunciation: "점찌", meaning: "no es joven", category: "Consonantes dobles (겹받침)", explanation: "En ㄻ suena ㅁ y tensa ㅈ a ㅉ." },
+            { word: "읽다", pronunciation: "익따", meaning: "leer", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ ante ㄷ suena ㄱ y tensa ㄷ a ㄸ." },
+            { word: "맑다", pronunciation: "막따", meaning: "estar despejado / claro", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ ante ㄷ suena ㄱ y tensa ㄷ a ㄸ." },
+            { word: "밝다", pronunciation: "박따", meaning: "estar brillante / claro", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ ante ㄷ suena ㄱ y tensa ㄷ a ㄸ." },
+            { word: "붉다", pronunciation: "북따", meaning: "ser rojo oscuro", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ ante ㄷ suena ㄱ y tensa ㄷ a ㄸ." },
+            { word: "굵다", pronunciation: "국따", meaning: "ser grueso", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ ante ㄷ suena ㄱ y tensa ㄷ a ㄸ." },
+            { word: "늙다", pronunciation: "늑따", meaning: "envejecer", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ ante ㄷ suena ㄱ y tensa ㄷ a ㄸ." },
+            { word: "긁다", pronunciation: "극따", meaning: "rascar", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ ante ㄷ suena ㄱ y tensa ㄷ a ㄸ." },
+            { word: "읽고", pronunciation: "일꼬", meaning: "leer y...", category: "Consonantes dobles (겹받침)", explanation: "Regla especial: ㄺ ante ㄱ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "맑고", pronunciation: "말꼬", meaning: "estar despejado y...", category: "Consonantes dobles (겹받침)", explanation: "Regla especial: ㄺ ante ㄱ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "밝고", pronunciation: "발꼬", meaning: "estar brillante y...", category: "Consonantes dobles (겹받침)", explanation: "Regla especial: ㄺ ante ㄱ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "붉고", pronunciation: "불꼬", meaning: "ser rojo y...", category: "Consonantes dobles (겹받침)", explanation: "Regla especial: ㄺ ante ㄱ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "굵고", pronunciation: "굴꼬", meaning: "ser grueso y...", category: "Consonantes dobles (겹받침)", explanation: "Regla especial: ㄺ ante ㄱ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "늙고", pronunciation: "늘꼬", meaning: "envejecer y...", category: "Consonantes dobles (겹받침)", explanation: "Regla especial: ㄺ ante ㄱ suena ㄹ y tensa ㄱ a ㄲ." },
+            { word: "읽지", pronunciation: "익찌", meaning: "no leer", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ suena ㄱ y tensa ㅈ a ㅉ." },
+            { word: "맑지", pronunciation: "막찌", meaning: "no estar despejado", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ suena ㄱ y tensa ㅈ a ㅉ." },
+            { word: "밝지", pronunciation: "박찌", meaning: "no estar brillante", category: "Consonantes dobles (겹받침)", explanation: "En ㄺ suena ㄱ y tensa ㅈ a ㅉ." },
+            { word: "닭고기", pronunciation: "닥꼬기", meaning: "carne de pollo", category: "Consonantes dobles (겹받침)", explanation: "ㄺ suena ㄱ (닥) y tensa la siguiente ㄱ a ㄲ." },
+            { word: "흙냄새", pronunciation: "흥냄새", meaning: "olor a tierra", category: "Consonantes dobles (겹받침)", explanation: "ㄺ→ㄱ (흑) y ante ㄴ se nasaliza a ㅇ (흥)." },
+            { word: "값싸다", pronunciation: "갑싸다", meaning: "ser barato", category: "Consonantes dobles (겹받침)", explanation: "ㅄ suena ㅂ (갑) y mantiene ㅆ." },
+            { word: "없고", pronunciation: "업꼬", meaning: "no haber y...", category: "Consonantes dobles (겹받침)", explanation: "ㅄ suena ㅂ (업) y tensa ㄱ a ㄲ." },
+            { word: "없지", pronunciation: "업찌", meaning: "no hay / no está", category: "Consonantes dobles (겹받침)", explanation: "ㅄ suena ㅂ (업) y tensa ㅈ a ㅉ." },
+            { word: "앉고", pronunciation: "안꼬", meaning: "sentarse y...", category: "Consonantes dobles (겹받침)", explanation: "ㄵ suena ㄴ (안) y tensa ㄱ a ㄲ." },
+            { word: "앉지", pronunciation: "안찌", meaning: "no sentarse", category: "Consonantes dobles (겹받침)", explanation: "ㄵ suena ㄴ (안) y tensa ㅈ a ㅉ." },
+            { word: "많고", pronunciation: "만코", meaning: "ser mucho y...", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira ㄱ convirtiéndolo en ㅋ." },
+            { word: "않고", pronunciation: "안코", meaning: "no y...", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira ㄱ convirtiéndolo en ㅋ." },
+            { word: "싫고", pronunciation: "실코", meaning: "no gustar y...", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira ㄱ convirtiéndolo en ㅋ." },
+            { word: "잃고", pronunciation: "일코", meaning: "perder y...", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira ㄱ convirtiéndolo en ㅋ." },
+            { word: "끓고", pronunciation: "끌코", meaning: "hervir y...", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira ㄱ convirtiéndolo en ㅋ." },
+            { word: "옳고", pronunciation: "올코", meaning: "ser correcto y...", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira ㄱ convirtiéndolo en ㅋ." },
+            { word: "많지", pronunciation: "만치", meaning: "no es mucho", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira ㅈ convirtiéndolo en ㅊ." },
+            { word: "않지", pronunciation: "안치", meaning: "no...", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㄶ aspira ㅈ convirtiéndolo en ㅊ." },
+            { word: "싫지", pronunciation: "실치", meaning: "no te gusta, ¿verdad?", category: "Consonantes dobles (겹받침)", explanation: "ㅎ de ㅀ aspira ㅈ convirtiéndolo en ㅊ." },
+            { word: "핥다", pronunciation: "할따", meaning: "lamer", category: "Consonantes dobles (겹받침)", explanation: "En ㄾ solo suena ㄹ y tensa ㄷ a ㄸ." },
+            { word: "훑다", pronunciation: "훌따", meaning: "ojear / revisar rápido", category: "Consonantes dobles (겹받침)", explanation: "En ㄾ solo suena ㄹ y tensa ㄷ a ㄸ." },
+
+            // --- 3. Enlace simple (연음) (75 palabras) ---
+            { word: "한국어", pronunciation: "한구거", meaning: "idioma coreano", category: "Enlace simple (연음)", explanation: "ㄱ pasa a la vocal 어 formando 거." },
+            { word: "음악", pronunciation: "으막", meaning: "música", category: "Enlace simple (연음)", explanation: "ㅁ pasa a 아 formando 막." },
+            { word: "밥을", pronunciation: "바블", meaning: "arroz (objeto)", category: "Enlace simple (연음)", explanation: "ㅂ pasa a 을 formando 블." },
+            { word: "집에", pronunciation: "지베", meaning: "en/a casa", category: "Enlace simple (연음)", explanation: "ㅂ pasa a 에 formando 베." },
+            { word: "책을", pronunciation: "채글", meaning: "libro (objeto)", category: "Enlace simple (연음)", explanation: "ㄱ pasa a 을 formando 글." },
+            { word: "옷이", pronunciation: "오시", meaning: "ropa (sujeto)", category: "Enlace simple (연음)", explanation: "ㅅ pasa a 이 manteniendo su sonido 시." },
+            { word: "꽃이", pronunciation: "꼬치", meaning: "flor (sujeto)", category: "Enlace simple (연음)", explanation: "ㅊ pasa a 이 manteniendo su sonido 치." },
+            { word: "낮에", pronunciation: "나제", meaning: "de día", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 에 formando 제." },
+            { word: "밭에", pronunciation: "바테", meaning: "en el campo", category: "Enlace simple (연음)", explanation: "ㅌ pasa a 에 formando 테." },
+            { word: "부엌에", pronunciation: "부어케", meaning: "en la cocina", category: "Enlace simple (연음)", explanation: "ㅋ pasa a 에 formando 케." },
+            { word: "앞에", pronunciation: "아페", meaning: "adelante / frente a", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 에 formando 페." },
+            { word: "잎이", pronunciation: "이피", meaning: "hoja (sujeto)", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 이 formando 피." },
+            { word: "숲에", pronunciation: "수페", meaning: "en el bosque", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 에 formando 페." },
+            { word: "밖에", pronunciation: "바께", meaning: "afuera / solo", category: "Enlace simple (연음)", explanation: "ㄲ pasa a 에 formando 께." },
+            { word: "먹어요", pronunciation: "머거요", meaning: "comer", category: "Enlace simple (연음)", explanation: "ㄱ pasa a 어 formando 거." },
+            { word: "닫아요", pronunciation: "다다요", meaning: "cerrar", category: "Enlace simple (연음)", explanation: "ㄷ pasa a 아 formando 다." },
+            { word: "믿어요", pronunciation: "미더요", meaning: "creer", category: "Enlace simple (연음)", explanation: "ㄷ pasa a 어 formando 더." },
+            { word: "받아요", pronunciation: "바다요", meaning: "recibir", category: "Enlace simple (연음)", explanation: "ㄷ pasa a 아 formando 다." },
+            { word: "잡아요", pronunciation: "자바요", meaning: "agarrar / atrapar", category: "Enlace simple (연음)", explanation: "ㅂ pasa a 아 formando 바." },
+            { word: "입어요", pronunciation: "이버요", meaning: "ponerse (ropa)", category: "Enlace simple (연음)", explanation: "ㅂ pasa a 어 formando 버." },
+            { word: "웃어요", pronunciation: "우서요", meaning: "reír / sonreír", category: "Enlace simple (연음)", explanation: "ㅅ pasa a 어 formando 서." },
+            { word: "씻어요", pronunciation: "씨서요", meaning: "lavar / lavarse", category: "Enlace simple (연음)", explanation: "ㅅ pasa a 어 formando 서." },
+            { word: "찾아요", pronunciation: "차자요", meaning: "buscar / encontrar", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 아 formando 자." },
+            { word: "잊어요", pronunciation: "이저요", meaning: "olvidar", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 어 formando 저." },
+            { word: "있어요", pronunciation: "이써요", meaning: "hay / tener / estar", category: "Enlace simple (연음)", explanation: "ㅆ pasa a 어 formando 써." },
+            { word: "할아버지", pronunciation: "하라버지", meaning: "abuelo", category: "Enlace simple (연음)", explanation: "ㄹ→라 y ㅂ→버 en cadena." },
+            { word: "일요일", pronunciation: "이료일", meaning: "domingo", category: "Enlace simple (연음)", explanation: "ㄹ pasa a 요 formando 료." },
+            { word: "월요일", pronunciation: "워료일", meaning: "lunes", category: "Enlace simple (연음)", explanation: "ㄹ pasa a 요 formando 료." },
+            { word: "목요일", pronunciation: "모교일", meaning: "jueves", category: "Enlace simple (연음)", explanation: "ㄱ pasa a 요 formando 교." },
+            { word: "금요일", pronunciation: "그묘일", meaning: "viernes", category: "Enlace simple (연음)", explanation: "ㅁ pasa a 요 formando 묘." },
+            { word: "발음", pronunciation: "바름", meaning: "pronunciación", category: "Enlace simple (연음)", explanation: "ㄹ pasa a 음 formando 름." },
+            { word: "단어", pronunciation: "다너", meaning: "palabra / vocabulario", category: "Enlace simple (연음)", explanation: "ㄴ pasa a 어 formando 너." },
+            { word: "연음", pronunciation: "여늠", meaning: "enlace de sonido", category: "Enlace simple (연음)", explanation: "ㄴ pasa a 음 formando 늠." },
+            { word: "직업", pronunciation: "지겁", meaning: "profesión / trabajo", category: "Enlace simple (연음)", explanation: "ㄱ pasa a 업 formando 겁." },
+            { word: "물음표", pronunciation: "무름표", meaning: "signo de interrogación", category: "Enlace simple (연음)", explanation: "ㄹ pasa a 음 formando 름." },
+            { word: "손이", pronunciation: "소니", meaning: "mano (sujeto)", category: "Enlace simple (연음)", explanation: "ㄴ pasa a 이 formando 니." },
+            { word: "발이", pronunciation: "바리", meaning: "pie (sujeto)", category: "Enlace simple (연음)", explanation: "ㄹ pasa a 이 formando 리." },
+            { word: "눈이", pronunciation: "누니", meaning: "ojo / nieve (sujeto)", category: "Enlace simple (연음)", explanation: "ㄴ pasa a 이 formando 니." },
+            { word: "입이", pronunciation: "이비", meaning: "boca (sujeto)", category: "Enlace simple (연음)", explanation: "ㅂ pasa a 이 formando 비." },
+            { word: "몸이", pronunciation: "모미", meaning: "cuerpo (sujeto)", category: "Enlace simple (연음)", explanation: "ㅁ pasa a 이 formando 미." },
+            { word: "산에", pronunciation: "사네", meaning: "en la montaña", category: "Enlace simple (연음)", explanation: "ㄴ pasa a 에 formando 네." },
+            { word: "물에", pronunciation: "무레", meaning: "en el agua", category: "Enlace simple (연음)", explanation: "ㄹ pasa a 에 formando 레." },
+            { word: "밤에", pronunciation: "바메", meaning: "de noche", category: "Enlace simple (연음)", explanation: "ㅁ pasa a 에 formando 메." },
+            { word: "낮이", pronunciation: "나지", meaning: "día (sujeto)", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 이 formando 지." },
+            { word: "빛이", pronunciation: "비치", meaning: "luz (sujeto)", category: "Enlace simple (연음)", explanation: "ㅊ pasa a 이 formando 치." },
+            { word: "빗이", pronunciation: "비시", meaning: "peine (sujeto)", category: "Enlace simple (연음)", explanation: "ㅅ pasa a 이 formando 시." },
+            { word: "빚이", pronunciation: "비지", meaning: "deuda (sujeto)", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 이 formando 지." },
+            { word: "끝에", pronunciation: "끄테", meaning: "al final", category: "Enlace simple (연음)", explanation: "ㅌ pasa a 에 formando 테." },
+            { word: "밑에", pronunciation: "미테", meaning: "debajo", category: "Enlace simple (연음)", explanation: "ㅌ pasa a 에 formando 테." },
+            { word: "옆에", pronunciation: "여페", meaning: "al lado", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 에 formando 페." },
+            { word: "무릎이", pronunciation: "무르피", meaning: "rodilla (sujeto)", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 이 formando 피." },
+            { word: "부엌이", pronunciation: "부어키", meaning: "cocina (sujeto)", category: "Enlace simple (연음)", explanation: "ㅋ pasa a 이 formando 키." },
+            { word: "볶음밥", pronunciation: "보끔밥", meaning: "arroz frito / salteado", category: "Enlace simple (연음)", explanation: "ㄲ pasa a 음 formando 끔." },
+            { word: "닦아요", pronunciation: "다까요", meaning: "limpiar / cepillar", category: "Enlace simple (연음)", explanation: "ㄲ pasa a 아 formando 까." },
+            { word: "깎아요", pronunciation: "까까요", meaning: "pelar / rebajar", category: "Enlace simple (연음)", explanation: "ㄲ pasa a 아 formando 까." },
+            { word: "섞어요", pronunciation: "서꺼요", meaning: "mezclar", category: "Enlace simple (연음)", explanation: "ㄲ pasa a 어 formando 꺼." },
+            { word: "묶어요", pronunciation: "무꺼요", meaning: "atar / amarrar", category: "Enlace simple (연음)", explanation: "ㄲ pasa a 어 formando 꺼." },
+            { word: "벗어요", pronunciation: "버서요", meaning: "quitarse (ropa)", category: "Enlace simple (연음)", explanation: "ㅅ pasa a 어 formando 서." },
+            { word: "솟아요", pronunciation: "소사요", meaning: "brotar / elevarse", category: "Enlace simple (연음)", explanation: "ㅅ pasa a 아 formando 사." },
+            { word: "꽂아요", pronunciation: "꼬자요", meaning: "clavar / insertar", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 아 formando 자." },
+            { word: "젖어요", pronunciation: "저저요", meaning: "mojarse", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 어 formando 저." },
+            { word: "맞아요", pronunciation: "마자요", meaning: "es correcto", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 아 formando 자." },
+            { word: "늦어요", pronunciation: "느저요", meaning: "llegar tarde", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 어 formando 저." },
+            { word: "낮아요", pronunciation: "나자요", meaning: "ser bajo", category: "Enlace simple (연음)", explanation: "ㅈ pasa a 아 formando 자." },
+            { word: "같아요", pronunciation: "가타요", meaning: "ser igual / parecer", category: "Enlace simple (연음)", explanation: "ㅌ pasa a 아 formando 타." },
+            { word: "붙어요", pronunciation: "부터요", meaning: "pegarse / aprobar", category: "Enlace simple (연음)", explanation: "ㅌ pasa a 어 formando 터." },
+            { word: "높아요", pronunciation: "노파요", meaning: "ser alto", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 아 formando 파." },
+            { word: "깊어요", pronunciation: "기퍼요", meaning: "ser profundo", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 어 formando 퍼." },
+            { word: "덮어요", pronunciation: "더퍼요", meaning: "cubrir / tapar", category: "Enlace simple (연음)", explanation: "ㅍ pasa a 어 formando 퍼." },
+            { word: "옷을", pronunciation: "오슬", meaning: "ropa (objeto)", category: "Enlace simple (연음)", explanation: "ㅅ pasa a 을 formando 슬." },
+            { word: "문을", pronunciation: "무늘", meaning: "puerta (objeto)", category: "Enlace simple (연음)", explanation: "ㄴ pasa a 을 formando 늘." },
+            { word: "길을", pronunciation: "기를", meaning: "camino (objeto)", category: "Enlace simple (연음)", explanation: "ㄹ pasa a 을 formando 를." },
+            { word: "국을", pronunciation: "구글", meaning: "sopa (objeto)", category: "Enlace simple (연음)", explanation: "ㄱ pasa a 을 formando 글." },
+            { word: "방에", pronunciation: "방에", meaning: "en la habitación", category: "Enlace simple (연음)", explanation: "Trampa: ㅇ (ng) NUNCA se enlaza a la vocal." },
+            { word: "영어", pronunciation: "영어", meaning: "idioma inglés", category: "Enlace simple (연음)", explanation: "Trampa: ㅇ (ng) NUNCA se enlaza a la vocal." },
+
+            // --- 4. Enlace con 겹받침/ㅎ y Palatalización (75 palabras) ---
+            { word: "읽어요", pronunciation: "일거요", meaning: "leer", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 어." },
+            { word: "앉아요", pronunciation: "안자요", meaning: "sentarse", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄴ queda y ㅈ de ㄵ pasa a 아." },
+            { word: "없어요", pronunciation: "업써요", meaning: "no hay / no tener", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅂ queda y ㅅ de ㅄ se enlaza tensa como ㅆ." },
+            { word: "값이", pronunciation: "갑씨", meaning: "precio (sujeto)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅂ queda y ㅅ de ㅄ se enlaza tensa como ㅆ." },
+            { word: "닭이", pronunciation: "달기", meaning: "pollo (sujeto)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 이." },
+            { word: "흙이", pronunciation: "흘기", meaning: "tierra (sujeto)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 이." },
+            { word: "몫이", pronunciation: "목씨", meaning: "porción (sujeto)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ queda y ㅅ de ㄳ se enlaza tensa como ㅆ." },
+            { word: "넋이", pronunciation: "넉씨", meaning: "alma (sujeto)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ queda y ㅅ de ㄳ se enlaza tensa como ㅆ." },
+            { word: "넓어요", pronunciation: "널버요", meaning: "ser ancho", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅂ de ㄼ pasa a 어." },
+            { word: "짧아요", pronunciation: "짤바요", meaning: "ser corto", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅂ de ㄼ pasa a 아." },
+            { word: "얇아요", pronunciation: "얄바요", meaning: "ser delgado", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅂ de ㄼ pasa a 아." },
+            { word: "밟아요", pronunciation: "발바요", meaning: "pisar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅂ de ㄼ pasa a 아." },
+            { word: "삶이", pronunciation: "살미", meaning: "vida (sujeto)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅁ de ㄻ pasa a 이." },
+            { word: "젊어요", pronunciation: "절머요", meaning: "ser joven", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅁ de ㄻ pasa a 어." },
+            { word: "굶어요", pronunciation: "굴머요", meaning: "pasar hambre", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅁ de ㄻ pasa a 어." },
+            { word: "닮아요", pronunciation: "달마요", meaning: "parecerse a", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅁ de ㄻ pasa a 아." },
+            { word: "옮아요", pronunciation: "올마요", meaning: "contagiarse", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅁ de ㄻ pasa a 아." },
+            { word: "맑아요", pronunciation: "말가요", meaning: "estar despejado", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 아." },
+            { word: "밝아요", pronunciation: "발가요", meaning: "estar brillante", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 아." },
+            { word: "붉어요", pronunciation: "불거요", meaning: "ser rojo oscuro", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 어." },
+            { word: "굵어요", pronunciation: "굴거요", meaning: "ser grueso", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 어." },
+            { word: "늙어요", pronunciation: "늘거요", meaning: "envejecer", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 어." },
+            { word: "긁어요", pronunciation: "글거요", meaning: "rascar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㄱ de ㄺ pasa a 어." },
+            { word: "얹어요", pronunciation: "언저요", meaning: "poner encima", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄴ queda y ㅈ de ㄵ pasa a 어." },
+            { word: "좋아요", pronunciation: "조아요", meaning: "gustar / ser bueno", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ final ante vocal se vuelve muda." },
+            { word: "좋아", pronunciation: "조아", meaning: "bien / me gusta", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ final ante vocal se vuelve muda." },
+            { word: "많아요", pronunciation: "마나요", meaning: "haber mucho", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㄶ cae y ㄴ se enlaza a 아." },
+            { word: "않아요", pronunciation: "아나요", meaning: "no (negación)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㄶ cae y ㄴ se enlaza a 아." },
+            { word: "싫어요", pronunciation: "시러요", meaning: "no gustar / odiar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㅀ cae y ㄹ se enlaza a 어." },
+            { word: "잃어요", pronunciation: "이러요", meaning: "perder (algo)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㅀ cae y ㄹ se enlaza a 어." },
+            { word: "끓어요", pronunciation: "끄러요", meaning: "hervir", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㅀ cae y ㄹ se enlaza a 어." },
+            { word: "옳아요", pronunciation: "오라요", meaning: "ser correcto", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㅀ cae y ㄹ se enlaza a 아." },
+            { word: "뚫어요", pronunciation: "뚜러요", meaning: "perforar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㅀ cae y ㄹ se enlaza a 어." },
+            { word: "끊어요", pronunciation: "끄너요", meaning: "cortar / dejar de", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㄶ cae y ㄴ se enlaza a 어." },
+            { word: "괜찮아요", pronunciation: "괜차나요", meaning: "está bien", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㄶ cae y ㄴ se enlaza a 아." },
+            { word: "귀찮아요", pronunciation: "귀차나요", meaning: "es molesto", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㄶ cae y ㄴ se enlaza a 아." },
+            { word: "않은", pronunciation: "아는", meaning: "que no...", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㄶ cae y ㄴ se enlaza a 은." },
+            { word: "많은", pronunciation: "마는", meaning: "mucho (adjetivo)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㄶ cae y ㄴ se enlaza a 은." },
+            { word: "싫은", pronunciation: "시른", meaning: "que no gusta", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ de ㅀ cae y ㄹ se enlaza a 은." },
+            { word: "넣어요", pronunciation: "너어요", meaning: "meter / poner dentro", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ final ante vocal se vuelve muda." },
+            { word: "놓아요", pronunciation: "노아요", meaning: "soltar / dejar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ final ante vocal se vuelve muda." },
+            { word: "낳아요", pronunciation: "나아요", meaning: "dar a luz", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ final ante vocal se vuelve muda." },
+            { word: "쌓아요", pronunciation: "싸아요", meaning: "apilar / acumular", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ final ante vocal se vuelve muda." },
+            { word: "닿아요", pronunciation: "다아요", meaning: "tocar / alcanzar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ final ante vocal se vuelve muda." },
+            { word: "좋다", pronunciation: "조타", meaning: "ser bueno", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄷ se fusionan en aspirada ㅌ." },
+            { word: "좋고", pronunciation: "조코", meaning: "ser bueno y...", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄱ se fusionan en aspirada ㅋ." },
+            { word: "좋지", pronunciation: "조치", meaning: "¿es bueno? / no es bueno", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㅈ se fusionan en aspirada ㅊ." },
+            { word: "놓다", pronunciation: "노타", meaning: "soltar / dejar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄷ se fusionan en aspirada ㅌ." },
+            { word: "놓고", pronunciation: "노코", meaning: "soltar y...", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄱ se fusionan en aspirada ㅋ." },
+            { word: "놓지", pronunciation: "노치", meaning: "no soltar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㅈ se fusionan en aspirada ㅊ." },
+            { word: "넣다", pronunciation: "너타", meaning: "meter / poner dentro", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄷ se fusionan en aspirada ㅌ." },
+            { word: "넣고", pronunciation: "너코", meaning: "meter y...", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄱ se fusionan en aspirada ㅋ." },
+            { word: "넣지", pronunciation: "너치", meaning: "no meter", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㅈ se fusionan en aspirada ㅊ." },
+            { word: "낳다", pronunciation: "나타", meaning: "dar a luz", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄷ se fusionan en aspirada ㅌ." },
+            { word: "낳고", pronunciation: "나코", meaning: "dar a luz y...", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄱ se fusionan en aspirada ㅋ." },
+            { word: "쌓다", pronunciation: "싸타", meaning: "apilar / acumular", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄷ se fusionan en aspirada ㅌ." },
+            { word: "쌓고", pronunciation: "싸코", meaning: "apilar y...", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄱ se fusionan en aspirada ㅋ." },
+            { word: "닿다", pronunciation: "다타", meaning: "tocar / alcanzar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅎ + ㄷ se fusionan en aspirada ㅌ." },
+            { word: "입학", pronunciation: "이팍", meaning: "ingreso escolar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅂ + ㅎ se fusionan en aspirada ㅍ." },
+            { word: "백화점", pronunciation: "배콰점", meaning: "centro comercial", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ + ㅎ se fusionan en aspirada ㅋ." },
+            { word: "축하", pronunciation: "추카", meaning: "felicitación", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ + ㅎ se fusionan en aspirada ㅋ." },
+            { word: "국화", pronunciation: "구콰", meaning: "crisantemo", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ + ㅎ se fusionan en aspirada ㅋ." },
+            { word: "식히다", pronunciation: "시키다", meaning: "enfriar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ + ㅎ se fusionan en aspirada ㅋ." },
+            { word: "먹히다", pronunciation: "머키다", meaning: "ser comido", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ + ㅎ se fusionan en aspirada ㅋ." },
+            { word: "잡히다", pronunciation: "자피다", meaning: "ser atrapado", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅂ + ㅎ se fusionan en aspirada ㅍ." },
+            { word: "좁히다", pronunciation: "조피다", meaning: "estrechar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅂ + ㅎ se fusionan en aspirada ㅍ." },
+            { word: "닫히다", pronunciation: "다치다", meaning: "ser cerrado", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "Palatalización: ㄷ + ㅎ + 이 → 치 (no 티)." },
+            { word: "묻히다", pronunciation: "무치다", meaning: "ser enterrado", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "Palatalización: ㄷ + ㅎ + 이 → 치 (no 티)." },
+            { word: "맞히다", pronunciation: "마치다", meaning: "acertar", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅈ + ㅎ se fusionan en aspirada ㅊ." },
+            { word: "앉히다", pronunciation: "안치다", meaning: "sentar (a alguien)", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㅈ de ㄵ + ㅎ se fusionan en ㅊ." },
+            { word: "읽히다", pronunciation: "일키다", meaning: "ser leído", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄱ de ㄺ + ㅎ se fusionan en ㅋ." },
+            { word: "같이", pronunciation: "가치", meaning: "juntos", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "Palatalización: ㅌ + 이 → 치." },
+            { word: "굳이", pronunciation: "구지", meaning: "innecesariamente", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "Palatalización: ㄷ + 이 → 지." },
+            { word: "해돋이", pronunciation: "해도지", meaning: "amanecer", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "Palatalización: ㄷ + 이 → 지." },
+            { word: "핥아요", pronunciation: "할타요", meaning: "lamer", category: "Enlace con 겹받침/ㅎ y Palatalización", explanation: "ㄹ queda y ㅌ de ㄾ pasa a 아." }
+        ];
+
+        // ==========================================
+        // ESTADO DE LA APLICACIÓN Y LOCALSTORAGE
+        // ==========================================
+        const STORAGE_KEY = 'kr_pronunciation_progress_v1';
+        const AUDIO_PREFS_KEY = 'kr_pronunciation_audio_prefs_v1';
+
+        let state = {
+            category: 'all',
+            mode: 'mc', // 'mc' | 'write'
+            reviewMode: false,
+            currentWord: null,
+            correctCount: 0,
+            wrongCount: 0,
+            streak: 0,
+            dailyStreak: 0,
+            lastPlayedDate: null,
+            failedWords: [], // Lista de objetos de palabras falladas
+            answered: false,
+            recentWords: [], // Para evitar repetir la misma palabra inmediatamente
+            audioRate: 0.68, // Velocidad por defecto más pausada
+            selectedVoiceURI: '' // URI de voz manual si el usuario elige una
+        };
+
+        let koreanVoices = [];
+        let activeKoreanVoice = null;
+
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getYesterdayStr() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function loadProgress() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (typeof data.correctCount === 'number') state.correctCount = data.correctCount;
+                if (typeof data.wrongCount === 'number') state.wrongCount = data.wrongCount;
+                if (typeof data.streak === 'number') state.streak = data.streak;
+                if (typeof data.dailyStreak === 'number') state.dailyStreak = data.dailyStreak;
+                if (typeof data.lastPlayedDate === 'string') state.lastPlayedDate = data.lastPlayedDate;
+                if (Array.isArray(data.failedWords)) {
+                    // Validar que las palabras sigan existiendo en WORDS_DB
+                    state.failedWords = data.failedWords
+                        .map(item => (typeof item === 'string' ? WORDS_DB.find(w => w.word === item) : WORDS_DB.find(w => w.word === item?.word)))
+                        .filter(Boolean);
+                }
+
+                // Si pasaron más días desde ayer, reiniciar la racha diaria
+                const today = getTodayStr();
+                const yesterday = getYesterdayStr();
+                if (state.lastPlayedDate && state.lastPlayedDate !== today && state.lastPlayedDate !== yesterday) {
+                    state.dailyStreak = 0;
+                }
+            } catch (e) {
+                // Silenciar errores si localStorage está bloqueado o corrupto
+            }
+        }
+
+        function saveProgress() {
+            try {
+                const payload = {
+                    correctCount: state.correctCount,
+                    wrongCount: state.wrongCount,
+                    streak: state.streak,
+                    dailyStreak: state.dailyStreak,
+                    lastPlayedDate: state.lastPlayedDate,
+                    failedWords: state.failedWords
+                };
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                // Silenciar errores de cuota o privacidad
+            }
+        }
+
+        function updateDailyStreakOnPractice() {
+            const today = getTodayStr();
+            const yesterday = getYesterdayStr();
+
+            if (state.lastPlayedDate === today) {
+                return;
+            }
+            if (state.lastPlayedDate === yesterday) {
+                state.dailyStreak += 1;
+            } else {
+                state.dailyStreak = 1;
+            }
+            state.lastPlayedDate = today;
+        }
+
+        function resetProgress() {
+            state.correctCount = 0;
+            state.wrongCount = 0;
+            state.streak = 0;
+            state.dailyStreak = 0;
+            state.lastPlayedDate = null;
+            state.failedWords = [];
+            state.recentWords = [];
+            state.reviewMode = false;
+            try {
+                window.localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+                // Silenciar si falla
+            }
+            updateStatsUI();
+            updateReviewUI();
+            loadNextWord();
+        }
+
+        function loadAudioPrefs() {
+            try {
+                const raw = window.localStorage.getItem(AUDIO_PREFS_KEY);
+                if (!raw) return;
+                const prefs = JSON.parse(raw);
+                if (typeof prefs.audioRate === 'number' && !Number.isNaN(prefs.audioRate)) {
+                    state.audioRate = prefs.audioRate;
+                }
+                if (typeof prefs.selectedVoiceURI === 'string') {
+                    state.selectedVoiceURI = prefs.selectedVoiceURI;
+                }
+            } catch (e) {
+                // Silenciar errores de lectura
+            }
+        }
+
+        function saveAudioPrefs() {
+            try {
+                window.localStorage.setItem(AUDIO_PREFS_KEY, JSON.stringify({
+                    audioRate: state.audioRate,
+                    selectedVoiceURI: state.selectedVoiceURI
+                }));
+            } catch (e) {
+                // Silenciar errores de cuota o privacidad
+            }
+        }
+
+        // ==========================================
+        // REFERENCIAS AL DOM
+        // ==========================================
+        const elStatCorrect = document.getElementById('stat-correct');
+        const elStatWrong = document.getElementById('stat-wrong');
+        const elStatStreak = document.getElementById('stat-streak');
+        const elStatDailyStreak = document.getElementById('stat-daily-streak');
+        const elBtnResetProgress = document.getElementById('btn-reset-progress');
+        const elResetModal = document.getElementById('reset-modal');
+        const elBtnCancelReset = document.getElementById('btn-cancel-reset');
+        const elBtnConfirmReset = document.getElementById('btn-confirm-reset');
+        const elWordHangul = document.getElementById('word-hangul');
+        const elWordCategory = document.getElementById('word-category');
+        const elDeckInfo = document.getElementById('deck-info');
+        const elAreaMC = document.getElementById('area-mc');
+        const elAreaWrite = document.getElementById('area-write');
+        const elWriteForm = document.getElementById('write-form');
+        const elWriteInput = document.getElementById('write-input');
+        const elFeedbackBox = document.getElementById('feedback-box');
+        const elFeedbackTitle = document.getElementById('feedback-title');
+        const elFeedbackAnswer = document.getElementById('feedback-answer');
+        const elFeedbackMeaning = document.getElementById('feedback-meaning');
+        const elFeedbackExplanation = document.getElementById('feedback-explanation');
+        const elBtnNext = document.getElementById('btn-next');
+        const elBtnAudio = document.getElementById('btn-audio');
+        const elAudioSpeedSelect = document.getElementById('audio-speed-select');
+        const elAudioVoiceSelect = document.getElementById('audio-voice-select');
+        const elAudioFallbackNotice = document.getElementById('audio-fallback-notice');
+        const elQuizCard = document.getElementById('quiz-card');
+        const elBtnReviewErrors = document.getElementById('btn-review-errors');
+        const elErrorCount = document.getElementById('error-count');
+        const elReviewBanner = document.getElementById('review-banner');
+        const elBtnExitReview = document.getElementById('btn-exit-review');
+        const elEmptyReviewMsg = document.getElementById('empty-review-msg');
+        const elBtnBackAll = document.getElementById('btn-back-all');
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        function init() {
+            lucide.createIcons();
+            loadProgress();
+            loadAudioPrefs();
+            syncAudioSpeedUI();
+            initKoreanVoices();
+            updateStatsUI();
+            updateReviewUI();
+            setupEventListeners();
+            loadNextWord();
+        }
+
+        function syncAudioSpeedUI() {
+            if (!elAudioSpeedSelect) return;
+            // Ajustar visualmente al valor guardado si coincide con una opción
+            const matched = Array.from(elAudioSpeedSelect.options).some(opt => Number(opt.value) === state.audioRate);
+            elAudioSpeedSelect.value = matched ? String(state.audioRate) : '0.65';
+        }
+
+        function setupEventListeners() {
+            // Filtros de categoría
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all border border-gray-700 bg-gray-800/70 text-gray-300 hover:bg-gray-700';
+                    });
+                    btn.className = 'cat-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all border border-indigo-500 bg-indigo-600 text-white shadow-sm';
+                    
+                    state.category = btn.dataset.cat;
+                    state.reviewMode = false;
+                    state.recentWords = [];
+                    updateReviewUI();
+                    loadNextWord();
+                });
+            });
+
+            // Selector de modo (Opción múltiple / Escritura)
+            const btnMC = document.getElementById('mode-mc');
+            const btnWrite = document.getElementById('mode-write');
+
+            btnMC.addEventListener('click', () => {
+                state.mode = 'mc';
+                btnMC.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-gray-700 text-white shadow-sm flex items-center gap-1.5';
+                btnWrite.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-gray-400 hover:text-gray-200 flex items-center gap-1.5';
+                elAreaMC.classList.remove('hidden');
+                elAreaWrite.classList.add('hidden');
+                if (!state.answered && state.currentWord) {
+                    renderMultipleChoice(state.currentWord);
+                }
+            });
+
+            btnWrite.addEventListener('click', () => {
+                state.mode = 'write';
+                btnWrite.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-gray-700 text-white shadow-sm flex items-center gap-1.5';
+                btnMC.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-gray-400 hover:text-gray-200 flex items-center gap-1.5';
+                elAreaMC.classList.add('hidden');
+                elAreaWrite.classList.remove('hidden');
+                elWriteInput.focus();
+            });
+
+            // Audio (Web Speech API)
+            elBtnAudio.addEventListener('click', () => {
+                if (state.currentWord) speakKorean(state.currentWord.word);
+            });
+
+            elAudioSpeedSelect.addEventListener('change', (e) => {
+                const rate = parseFloat(e.target.value);
+                if (!Number.isNaN(rate)) {
+                    state.audioRate = rate;
+                    saveAudioPrefs();
+                }
+            });
+
+            elAudioVoiceSelect.addEventListener('change', (e) => {
+                state.selectedVoiceURI = e.target.value;
+                activeKoreanVoice = koreanVoices.find(v => v.voiceURI === state.selectedVoiceURI) || pickKoreanVoice();
+                saveAudioPrefs();
+            });
+
+            // Formulario de escritura
+            elWriteForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (state.answered) {
+                    loadNextWord();
+                    return;
+                }
+                const userAnswer = elWriteInput.value.trim();
+                if (!userAnswer) return;
+                checkAnswer(userAnswer);
+            });
+
+            // Botón Siguiente
+            elBtnNext.addEventListener('click', loadNextWord);
+
+            // Botón Repasar Errores
+            elBtnReviewErrors.addEventListener('click', () => {
+                if (state.failedWords.length === 0) return;
+                state.reviewMode = true;
+                state.recentWords = [];
+                updateReviewUI();
+                loadNextWord();
+            });
+
+            // Salir del modo repaso
+            elBtnExitReview.addEventListener('click', () => {
+                state.reviewMode = false;
+                updateReviewUI();
+                loadNextWord();
+            });
+
+            elBtnBackAll.addEventListener('click', () => {
+                state.reviewMode = false;
+                updateReviewUI();
+                loadNextWord();
+            });
+
+            // Modal de reinicio de progreso
+            elBtnResetProgress.addEventListener('click', () => {
+                elResetModal.classList.remove('hidden');
+            });
+
+            elBtnCancelReset.addEventListener('click', () => {
+                elResetModal.classList.add('hidden');
+            });
+
+            elResetModal.addEventListener('click', (e) => {
+                if (e.target === elResetModal) {
+                    elResetModal.classList.add('hidden');
+                }
+            });
+
+            elBtnConfirmReset.addEventListener('click', () => {
+                elResetModal.classList.add('hidden');
+                resetProgress();
+            });
+
+            // Atajo de teclado Enter para avanzar y Escape para cerrar modal
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !elResetModal.classList.contains('hidden')) {
+                    elResetModal.classList.add('hidden');
+                    return;
+                }
+                if (e.key === 'Enter' && state.answered && document.activeElement !== elWriteInput && elResetModal.classList.contains('hidden')) {
+                    loadNextWord();
+                }
+            });
+        }
+
+        // ==========================================
+        // LÓGICA DE SELECCIÓN Y RENDERIZADO
+        // ==========================================
+        function getActiveDeck() {
+            if (state.reviewMode) {
+                return state.failedWords;
+            }
+            if (state.category === 'all') {
+                return WORDS_DB;
+            }
+            return WORDS_DB.filter(w => w.category === state.category);
+        }
+
+        function loadNextWord() {
+            const deck = getActiveDeck();
+
+            if (state.reviewMode && deck.length === 0) {
+                elQuizCard.classList.add('hidden');
+                elEmptyReviewMsg.classList.remove('hidden');
+                updateReviewUI();
+                return;
+            }
+
+            elQuizCard.classList.remove('hidden');
+            elEmptyReviewMsg.classList.add('hidden');
+
+            // Elegir palabra evitando repetir las últimas 4 si el mazo es grande
+            let candidates = deck.filter(w => !state.recentWords.includes(w.word));
+            if (candidates.length === 0) {
+                state.recentWords = [];
+                candidates = deck;
+            }
+
+            const randomIndex = Math.floor(Math.random() * candidates.length);
+            state.currentWord = candidates[randomIndex];
+            state.recentWords.push(state.currentWord.word);
+            if (state.recentWords.length > Math.min(5, deck.length - 1)) {
+                state.recentWords.shift();
+            }
+
+            // Resetear UI
+            state.answered = false;
+            elFeedbackBox.classList.add('hidden');
+            elQuizCard.classList.remove('border-emerald-500/50', 'border-rose-500/50', 'animate-shake');
+            elWriteInput.value = '';
+            elWriteInput.disabled = false;
+            document.getElementById('btn-check-write').disabled = false;
+
+            // Mostrar palabra y categoría
+            elWordHangul.textContent = state.currentWord.word;
+            elWordCategory.textContent = state.currentWord.category;
+            elDeckInfo.textContent = `Banco: ${deck.length} ${deck.length === 1 ? 'palabra' : 'palabras'}`;
+
+            // Renderizar según modo
+            if (state.mode === 'mc') {
+                renderMultipleChoice(state.currentWord);
+            } else {
+                setTimeout(() => elWriteInput.focus(), 50);
+            }
+        }
+
+        function renderMultipleChoice(targetWord) {
+            elAreaMC.innerHTML = '';
+
+            // Generar 3 distractores plausibles + 1 correcta
+            const options = [targetWord.pronunciation];
+            
+            // Primero intentar sacar distractores de palabras parecidas o misma categoría
+            const sameCatPool = WORDS_DB.filter(w => w.category === targetWord.category && w.pronunciation !== targetWord.pronunciation);
+            const otherPool = WORDS_DB.filter(w => w.pronunciation !== targetWord.pronunciation);
+
+            // Añadir el hangul original como distractor si es diferente a la pronunciación real
+            if (targetWord.word !== targetWord.pronunciation && options.length < 4) {
+                options.push(targetWord.word);
+            }
+
+            // Completar hasta 4 opciones únicas
+            const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+            const candidates = [...shuffle(sameCatPool), ...shuffle(otherPool)];
+
+            for (const c of candidates) {
+                if (options.length >= 4) break;
+                if (!options.includes(c.pronunciation)) {
+                    options.push(c.pronunciation);
+                }
+            }
+
+            // Mezclar las 4 opciones finales
+            const finalOptions = shuffle(options);
+
+            finalOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mc-option font-kr text-xl sm:text-2xl font-bold py-4 px-5 rounded-xl border border-gray-700 bg-gray-800/80 hover:bg-gray-700 hover:border-indigo-400 text-gray-100 transition-all active:scale-98 flex items-center justify-center shadow-sm';
+                btn.textContent = opt;
+                btn.addEventListener('click', () => {
+                    if (state.answered) return;
+                    checkAnswer(opt, btn);
+                });
+                elAreaMC.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // VERIFICACIÓN DE RESPUESTAS
+        // ==========================================
+        function checkAnswer(userAnswer, clickedBtn = null) {
+            state.answered = true;
+            const correct = state.currentWord.pronunciation;
+            const isCorrect = userAnswer.replace(/\s+/g, '') === correct.replace(/\s+/g, '');
+
+            if (isCorrect) {
+                state.correctCount++;
+                state.streak++;
+                // Si estaba en modo repaso y acertó, quitarla de errores
+                if (state.reviewMode) {
+                    state.failedWords = state.failedWords.filter(w => w.word !== state.currentWord.word);
+                }
+                showFeedback(true);
+            } else {
+                state.wrongCount++;
+                state.streak = 0;
+                // Agregar a lista de errores si no está ya
+                if (!state.failedWords.some(w => w.word === state.currentWord.word)) {
+                    state.failedWords.push(state.currentWord);
+                }
+                showFeedback(false);
+                elQuizCard.classList.add('animate-shake');
+            }
+
+            updateDailyStreakOnPractice();
+            saveProgress();
+
+            if (state.mode === 'mc') {
+                document.querySelectorAll('.mc-option').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:bg-gray-700', 'hover:border-indigo-400');
+                    if (btn.textContent === correct) {
+                        btn.className = 'mc-option font-kr text-xl sm:text-2xl font-bold py-4 px-5 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 flex items-center justify-center shadow-sm';
+                    } else if (btn === clickedBtn && !isCorrect) {
+                        btn.className = 'mc-option font-kr text-xl sm:text-2xl font-bold py-4 px-5 rounded-xl border-2 border-rose-500 bg-rose-500/20 text-rose-300 flex items-center justify-center shadow-sm';
+                    } else {
+                        btn.classList.add('opacity-40');
+                    }
+                });
+            } else {
+                elWriteInput.disabled = true;
+                document.getElementById('btn-check-write').disabled = true;
+            }
+
+            updateStatsUI();
+            updateReviewUI();
+        }
+
+        function showFeedback(isCorrect) {
+            elFeedbackBox.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/30', 'bg-rose-500/10', 'border-rose-500/30');
+            
+            if (isCorrect) {
+                elFeedbackBox.classList.add('bg-emerald-500/10', 'border-emerald-500/30');
+                elQuizCard.classList.add('border-emerald-500/50');
+                elFeedbackTitle.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i><span class="text-emerald-400">¡Correcto!</span>`;
+                elFeedbackAnswer.className = 'font-kr font-bold text-lg px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 ml-1';
+            } else {
+                elFeedbackBox.classList.add('bg-rose-500/10', 'border-rose-500/30');
+                elQuizCard.classList.add('border-rose-500/50');
+                elFeedbackTitle.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i><span class="text-rose-400">Incorrecto</span>`;
+                elFeedbackAnswer.className = 'font-kr font-bold text-lg px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 ml-1';
+            }
+
+            elFeedbackAnswer.textContent = state.currentWord.pronunciation;
+            elFeedbackMeaning.textContent = state.currentWord.meaning;
+            elFeedbackExplanation.textContent = state.currentWord.explanation;
+            lucide.createIcons();
+        }
+
+        function updateStatsUI() {
+            elStatCorrect.textContent = state.correctCount;
+            elStatWrong.textContent = state.wrongCount;
+            elStatStreak.textContent = state.streak;
+            elStatDailyStreak.textContent = `${state.dailyStreak}d`;
+        }
+
+        function updateReviewUI() {
+            elErrorCount.textContent = state.failedWords.length;
+            if (state.failedWords.length > 0 && !state.reviewMode) {
+                elBtnReviewErrors.classList.remove('hidden');
+            } else {
+                elBtnReviewErrors.classList.add('hidden');
+            }
+
+            if (state.reviewMode) {
+                elReviewBanner.classList.remove('hidden');
+            } else {
+                elReviewBanner.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // SÍNTESIS DE VOZ (ko-KR)
+        // ==========================================
+        function isKoreanVoice(voice) {
+            if (!voice || !voice.lang) return false;
+            return voice.lang.toLowerCase().startsWith('ko');
+        }
+
+        function pickKoreanVoice() {
+            if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+                return null;
+            }
+            const allVoices = window.speechSynthesis.getVoices() || [];
+            koreanVoices = allVoices.filter(isKoreanVoice);
+
+            if (koreanVoices.length === 0) {
+                return null;
+            }
+
+            // 1. Priorizar: Natural, Neural o Online
+            const byQuality = koreanVoices.find(v => /natural|neural|online/i.test(v.name));
+            if (byQuality) return byQuality;
+
+            // 2. Priorizar: Voces de Google (ej. Google 한국의 / Google Korean)
+            const byGoogle = koreanVoices.find(v => /google/i.test(v.name));
+            if (byGoogle) return byGoogle;
+
+            // 3. Priorizar: Voces no locales (!localService)
+            const byRemote = koreanVoices.find(v => !v.localService);
+            if (byRemote) return byRemote;
+
+            // 4. Fallback: Cualquier voz ko-KR
+            return koreanVoices[0];
+        }
+
+        function refreshKoreanVoices() {
+            const bestVoice = pickKoreanVoice();
+
+            if (koreanVoices.length === 0) {
+                activeKoreanVoice = null;
+                elAudioVoiceSelect.classList.add('hidden');
+                elAudioFallbackNotice.classList.remove('hidden');
+                return;
+            }
+
+            elAudioFallbackNotice.classList.add('hidden');
+
+            // Si el usuario guardó una voz válida previamente, respetarla
+            const savedVoice = state.selectedVoiceURI
+                ? koreanVoices.find(v => v.voiceURI === state.selectedVoiceURI)
+                : null;
+            activeKoreanVoice = savedVoice || bestVoice;
+
+            if (koreanVoices.length > 1) {
+                elAudioVoiceSelect.innerHTML = '';
+                koreanVoices.forEach(voice => {
+                    const option = document.createElement('option');
+                    option.value = voice.voiceURI;
+                    option.textContent = voice.name;
+                    if (activeKoreanVoice && voice.voiceURI === activeKoreanVoice.voiceURI) {
+                        option.selected = true;
+                    }
+                    elAudioVoiceSelect.appendChild(option);
+                });
+                elAudioVoiceSelect.classList.remove('hidden');
+            } else {
+                elAudioVoiceSelect.classList.add('hidden');
+            }
+        }
+
+        function initKoreanVoices() {
+            try {
+                if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+                    elAudioFallbackNotice.classList.remove('hidden');
+                    return;
+                }
+                refreshKoreanVoices();
+                if ('onvoiceschanged' in window.speechSynthesis) {
+                    window.speechSynthesis.onvoiceschanged = refreshKoreanVoices;
+                }
+            } catch (e) {
+                elAudioFallbackNotice.classList.remove('hidden');
+            }
+        }
+
+        function speakKorean(text) {
+            try {
+                if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+                    elAudioFallbackNotice.classList.remove('hidden');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                utterance.rate = state.audioRate || 0.68;
+
+                if (!activeKoreanVoice) {
+                    activeKoreanVoice = pickKoreanVoice();
+                }
+                if (activeKoreanVoice) {
+                    utterance.voice = activeKoreanVoice;
+                    utterance.lang = activeKoreanVoice.lang || 'ko-KR';
+                }
+
+                elBtnAudio.classList.add('audio-playing');
+                utterance.onend = () => elBtnAudio.classList.remove('audio-playing');
+                utterance.onerror = () => elBtnAudio.classList.remove('audio-playing');
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                elBtnAudio.classList.remove('audio-playing');
+            }
+        }
+
+        // Arrancar la app al cargar la ventana
+        window.onload = init;
+    </script>
+</body>
+</html>
